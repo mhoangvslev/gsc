@@ -753,13 +753,15 @@ IMPL_VISIT(ASTUnaryExpr)
 	{
 		case '-':
 		{
-			visit(n->argument);
 			emit(c, OP_CONST_0);
+			visit(n->argument);
 			emit4(c, OP_BINOP, integer(n->op), NONE, NONE, NONE);
 		}
 		break;
 		case '!':
 		case '~':
+		case 'i':	/* (int) */
+		case 'f':	/* (float) */
 		{
 			visit(n->argument);
 			emit4(c, OP_UNARY, integer(n->op), NONE, NONE, NONE);
