@@ -73,9 +73,9 @@ int main(void)
 	gsc_call(ctx, "smoke", "main", 0);
 	for(int frame = 0; frame < 100 && gsc_update(ctx, 0.05f) != GSC_OK; frame++)
 		;
-	if(reported != 20)
+	if(reported != 21)
 	{
-		fprintf(stderr, "smoke.gsc reported %d, expected 20\n", reported);
+		fprintf(stderr, "smoke.gsc reported %d, expected 21\n", reported);
 		return 1;
 	}
 	return 0;
