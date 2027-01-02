@@ -68,8 +68,10 @@ jobs:
         name: build-${{ matrix.os }}-${{ matrix.c_compiler }}
         path: ${{ steps.strings.outputs.build-output-dir }}
 
+  # Forks never publish
   collect-artifacts:
     needs: build
+    if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
 
     steps:
