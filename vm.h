@@ -194,6 +194,9 @@ typedef struct
     int endon_string_count;
     Object *endon_object[VM_MAX_ENDON_STRINGS];
     unsigned endon_since[VM_MAX_ENDON_STRINGS];
+    /* sent during the turn before the endon, so it does not end the thread */
+    unsigned endon_skip_from[VM_MAX_ENDON_STRINGS], endon_skip_to[VM_MAX_ENDON_STRINGS];
+    unsigned turn_start;
     // notifications older than this are none of this thread's business
     unsigned since;
     bool started, keep_since;
