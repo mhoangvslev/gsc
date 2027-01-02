@@ -34,9 +34,20 @@ notfloat()
 		level.notfloat = 1;
 }
 
+// a wait ends in the update that completes it, not the one after
+ticker()
+{
+	for(;;)
+	{
+		wait 0.05;
+		level.ticks++;
+	}
+}
+
 main()
 {
 	level.rearmed = 0;
+	level.ticks = 0;
 	level.notfloat = 0;
 	level.scoped = 0;
 	total = 0;
@@ -45,8 +56,9 @@ main()
 		total += double(i);
 	}
 	level thread rearm();
+	level thread ticker();
 	level thread notfloat();
 	level thread leaves();
 	wait 0.2;
-	report(total + level.rearmed + level.scoped + level.notfloat);
+	report(total + level.rearmed + level.scoped + level.notfloat + level.ticks);
 }
