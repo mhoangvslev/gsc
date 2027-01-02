@@ -12,15 +12,31 @@ rearm()
 	level.rearmed = 1;
 }
 
+// an endon goes away when the function that declared it returns
+scoped()
+{
+	level endon("scope_done");
+}
+
+leaves()
+{
+	scoped();
+	level notify("scope_done");
+	wait 0.05;
+	level.scoped = 1;
+}
+
 main()
 {
 	level.rearmed = 0;
+	level.scoped = 0;
 	total = 0;
 	for(i = 1; i <= 4; i++)
 	{
 		total += double(i);
 	}
 	level thread rearm();
+	level thread leaves();
 	wait 0.2;
-	report(total + level.rearmed);
+	report(total + level.rearmed + level.scoped);
 }

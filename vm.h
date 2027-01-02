@@ -142,6 +142,7 @@ typedef struct
     const char *source;
     char **variable_names;
     int ip;
+    int endon_count; // the thread's endons when called: those added since end on return
 } StackFrame;
 #pragma pack(pop)
 enum { sizeof_StackFrame = sizeof(StackFrame) };
