@@ -334,9 +334,19 @@ static void visit_ASTContinueStmt_(Compiler *c, ASTContinueStmt *n)
 }
 static void visit_ASTDoWhileStmt_(Compiler *c, ASTDoWhileStmt *n)
 {
-	error(c,
-		  "ASTDoWhileStmt"
-		  " unimplemented");
+	increment_scope(c, (ASTNode*)n, 1, 1);
+	int loop_begin = ip(c);
+
+	visit(n->body);
+
+	int continue_offset = ip(c);
+	visit(n->test);
+	emit(c, OP_TEST);
+	size_t jz = emit(c, OP_JZ);
+	reljmp_current(c, OP_JMP, loop_begin);
+	patch_reljmp(c, jz);
+
+	decrement_scope(c, continue_offset, ip(c));
 }
 static void visit_ASTSwitchCase_(Compiler *c, ASTSwitchCase *n)
 {
@@ -589,8 +599,16 @@ static int define_local_variable(Compiler *c, const char *name, bool is_parm)
 		hash_trie_upsert(&c->variables, lowercase(c, name), &allocator, false); // This is OK, Hash Trie doesn't store the allocator
 	if(entry->value)
 	{
-		if(is_parm)
-			error(c, "Parameter '%s' already defined", name);
+		int earlier = *(int *)entry->value;
+		char unused[32];
+
+		if(!is_parm)
+			return earlier;
+		// a stock script names a parameter twice: each argument still takes
+		// its own slot, and the name means the later one
+		*(int *)entry->value = c->variable_index++;
+		snprintf(unused, sizeof(unused), "#%d", earlier);
+		hash_trie_upsert(&c->variables, lowercase(c, unused), &allocator, false)->value = entry->value;
 		return *(int *)entry->value;
 	}
 	entry->value = new(c->arena, int, 1);
@@ -753,13 +771,15 @@ IMPL_VISIT(ASTUnaryExpr)
 	{
 		case '-':
 		{
-			visit(n->argument);
 			emit(c, OP_CONST_0);
+			visit(n->argument);
 			emit4(c, OP_BINOP, integer(n->op), NONE, NONE, NONE);
 		}
 		break;
 		case '!':
 		case '~':
+		case 'i':	/* (int) */
+		case 'f':	/* (float) */
 		{
 			visit(n->argument);
 			emit4(c, OP_UNARY, integer(n->op), NONE, NONE, NONE);

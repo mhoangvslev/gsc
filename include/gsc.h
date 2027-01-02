@@ -73,6 +73,10 @@ extern "C"
 		int thread_frame_size;  // 0 = VM_FRAME_SIZE
 		int max_events;         // 0 = VM_MAX_EVENTS
 		int ref_capacity;       // 0 = GSC_DEFAULT_REF_CAPACITY
+		/* Optional. If set, a call to a builtin that is not registered returns
+		   undefined instead of being a fatal error, and this is called the first
+		   time each name is seen. Calls naming a script file stay fatal. */
+		void (*unknown_builtin)(void *userdata, const char *name, int is_method);
 	} gsc_CreateOptions;
 
 	GSC_API gsc_Context *gsc_create(gsc_CreateOptions options);
@@ -89,6 +93,8 @@ extern "C"
 	GSC_API void *gsc_temp_alloc(gsc_Context *ctx, int size);
 	GSC_API int gsc_update(gsc_Context *ctx, float dt);
 	GSC_API int gsc_call(gsc_Context *ctx, const char *file, const char *function, int nargs);
+	/* like gsc_call, but runs the function up to its first wait before returning */
+	GSC_API int gsc_call_now(gsc_Context *ctx, const char *file, const char *function, int nargs);
 	GSC_API int gsc_call_method(gsc_Context *ctx, const char *file, const char *function, int nargs);
 	GSC_API void gsc_object_set_debug_info(gsc_Context *ctx,
 										   void *object,
@@ -119,6 +125,8 @@ extern "C"
 	GSC_API void gsc_object_set_field(gsc_Context *ctx, int obj_index, const char *name);
 	GSC_API void gsc_object_get_field(gsc_Context *ctx, int obj_index, const char *name);
 	GSC_API const char *gsc_object_get_tag(gsc_Context *ctx, int obj_index);
+	/* the name of the n-th field in the order they were set, NULL past the last */
+	GSC_API const char *gsc_object_field_name(gsc_Context *ctx, int obj_index, int n);
 
 	GSC_API int gsc_top(gsc_Context *ctx);
 	GSC_API int gsc_type(gsc_Context *ctx, int index);
