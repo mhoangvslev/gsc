@@ -1856,6 +1856,8 @@ bool vm_execute_instruction(VM *vm, Instruction *ins)
 				vm_error(vm, "endon: '%s' is not an object", variable_type_names[objVar.type]);
 			thr->endon_object[thr->endon_string_count] = objVar.u.oval;
 			thr->endon_since[thr->endon_string_count] = thr->since;
+			thr->endon_skip_from[thr->endon_string_count] = thr->turn_start;
+			thr->endon_skip_to[thr->endon_string_count] = vm->event_seq;
 			thr->endon[thr->endon_string_count++] = idx;
 			push(vm, undef);
 		}
@@ -2783,7 +2785,8 @@ static bool thread_ended(VM *vm, Thread *t)
 		for(size_t k = 0; k < t->endon_string_count; ++k)
 		{
 			if(ev->name == t->endon[k] && ev->object == t->endon_object[k] &&
-			   ev->seq >= t->endon_since[k])
+			   ev->seq >= t->endon_since[k] &&
+			   (ev->seq < t->endon_skip_from[k] || ev->seq >= t->endon_skip_to[k]))
 				return true;
 		}
 	}
@@ -2885,6 +2888,7 @@ static bool run_turn(VM *vm, Thread *t)
 	volatile bool ok = true;
 	/* what it sends to itself while running waits for the next frame */
 	unsigned sent = vm->event_seq;
+	t->turn_start = sent;
 	if(!setjmp(vm->thread_jmp))
 	{
 		vm->in_thread = true;
