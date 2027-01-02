@@ -2979,12 +2979,13 @@ bool vm_run_threads(VM *vm, float dt)
 		{
 			case VM_THREAD_WAITING_TIME:
 			{
-				if(t->wait <= 0.f)
+				/* it runs in the update that completes its time, as in retail; an update
+				   in which no time passes completes nothing */
+				if(dt > 0.f && (t->wait -= dt) <= 0.001f)
 				{
 					t->state = VM_THREAD_ACTIVE;
-					// printf("Thread %d resumed after wait\n", i);
+					run_turn(vm, t);
 				}
-				t->wait -= dt;
 			}
 			break;
 
