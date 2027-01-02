@@ -1901,6 +1901,7 @@ bool vm_execute_instruction(VM *vm, Instruction *ins)
 				}
 				return false;
 			}
+			thr->endon_string_count = sf->endon_count;
 		}
 		break;
 
@@ -2710,6 +2711,7 @@ static bool call_function(VM *vm, Thread *thr, const char *file, const char *fun
 	sf->variable_names = vmf->variable_names;
 	sf->source = vmf->file ? vmf->file->source : NULL;
 	sf->ip = 0;
+	sf->endon_count = thr->endon_string_count;
 	// static char asm_filename[256];
 	// snprintf(asm_filename, sizeof(asm_filename), "debug/%s_%s.gscasm", file, function);
 	// FILE *fp = fopen(asm_filename, "w");
