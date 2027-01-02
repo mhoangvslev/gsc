@@ -88,3 +88,6 @@ if (NOT EMSCRIPTEN AND NOT MSVC)
 			)
 	endif()
 endif()
+
+enable_testing()
+add_subdirectory(tests)
