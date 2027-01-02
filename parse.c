@@ -63,6 +63,20 @@ static ASTNode *statement(Parser *parser)
 		}
 		break;
 
+		case TK_DO:
+		{
+			NODE(DoWhileStmt, stmt);
+			n = (ASTNode*)stmt;
+			advance(parser, TK_DO);
+			stmt->body = body(parser);
+			advance(parser, TK_WHILE);
+			advance(parser, '(');
+			stmt->test = expression(parser);
+			advance(parser, ')');
+			advance(parser, ';');
+		}
+		break;
+
 		case TK_FOR:
 		{
 			NODE(ForStmt, stmt);
