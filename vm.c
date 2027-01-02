@@ -959,6 +959,7 @@ static Variable unary(VM *vm, Variable *arg, int op)
 			float *b = &result.u.fval;
 			switch(op)
 			{
+				case '!': result.type = VAR_BOOLEAN; result.u.ival = a == 0.0f; break;
 				case '-': *b = -a; break;
 				case '+': *b = +a; break;
 				default: err = true; break;
