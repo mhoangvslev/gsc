@@ -26,9 +26,18 @@ leaves()
 	level.scoped = 1;
 }
 
+// ! takes a float, as stock scripts do
+notfloat()
+{
+	x = 0.0;
+	if(!x)
+		level.notfloat = 1;
+}
+
 main()
 {
 	level.rearmed = 0;
+	level.notfloat = 0;
 	level.scoped = 0;
 	total = 0;
 	for(i = 1; i <= 4; i++)
@@ -36,7 +45,8 @@ main()
 		total += double(i);
 	}
 	level thread rearm();
+	level thread notfloat();
 	level thread leaves();
 	wait 0.2;
-	report(total + level.rearmed + level.scoped);
+	report(total + level.rearmed + level.scoped + level.notfloat);
 }
