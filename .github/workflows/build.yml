@@ -1,0 +1,38 @@
+name: Build
+# Pull requests build once; pushes build only on master.
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+# A newer commit cancels the run it supersedes
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+    - name: Compile
+      run: |
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        cmake --build build
+    - name: Unit Tests
+      run: ctest --test-dir build --output-on-failure
+
+  windows-msvc:
+    name: Windows MSVC
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+    - name: Compile
+      run: |
+        cmake -S . -B build
+        cmake --build build --config Release
+    - name: Unit Tests
+      run: ctest --test-dir build -C Release --output-on-failure
